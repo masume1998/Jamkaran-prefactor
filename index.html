@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پیش‌فاکتور جام‌کاران جهان‌دیده</title>
+<meta name="claude:search" content="ابزار صدور پیش‌فاکتور برای شیشه و آینه. قیمت هر بخش (نوع شیشه، سطح، خدمات) به‌صورت دستی وارد می‌شود و پیش‌فاکتور به‌صورت PDF برای چاپ دریافت می‌شود. رنگ‌بندی زغالی و فیروزه‌ای، راست‌چین.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#eef1f2;--card:#fff;--ink:#1d2428;--mut:#6b777d;--line:#d6dde0;--teal:#0f8b8d;--char:#232b30;--soft:#e6f3f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191c;--card:#1d2428;--ink:#e8eef0;--mut:#93a1a8;--line:#2f3a40;--soft:#1b2f31}}
+:root[data-theme="dark"]{--bg:#14191c;--card:#1d2428;--ink:#e8eef0;--mut:#93a1a8;--line:#2f3a40;--soft:#1b2f31}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.6}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0 14px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);margin-bottom:12px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.card>h2{margin:0;padding:12px 16px;font-size:15px;background:var(--char);color:#fff;display:flex;justify-content:space-between;cursor:pointer}
+.card>h2 span{color:#7fd6d7;font-weight:500;font-size:13px}
+.body{padding:10px 14px 14px}
+.cust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+label.f{display:block;font-size:12px;color:var(--mut)}
+input{font-family:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);padding:7px 9px;width:100%;border-radius:0}
+input:focus{outline:2px solid var(--teal);outline-offset:-1px}
+.row{display:grid;grid-template-columns:1.6fr repeat(4,1fr) 1.1fr;gap:8px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600;font-size:14px;padding-bottom:7px}
+.row .t small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+.row.svc{grid-template-columns:1.6fr 1fr 1fr 1.1fr}
+.tot{font-weight:700;text-align:left;padding-bottom:7px;font-size:13px;color:var(--teal);direction:ltr;white-space:nowrap}
+.lbl{font-size:11px;color:var(--mut);display:block}
+.add{margin-top:8px;font-family:inherit;background:transparent;border:1px dashed var(--teal);color:var(--teal);padding:7px 12px;cursor:pointer}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+button.p{font-family:inherit;font-size:15px;font-weight:700;background:var(--teal);color:#fff;border:0;padding:11px 22px;cursor:pointer}
+button.s{font-family:inherit;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 16px;cursor:pointer}
+.msg{font-size:13px;color:var(--mut);align-self:center}
+.scroll{overflow-x:auto}
+#inv{background:#fff;color:#1d2428;width:794px;padding:40px 44px;margin:0 auto;font-size:13px;direction:rtl}
+#inv .hd{display:flex;justify-content:space-between;border-bottom:3px solid #0f8b8d;padding-bottom:12px;margin-bottom:14px}
+#inv .hd b{font-size:22px;display:block}
+#inv .hd .r{text-align:left;font-size:12px;color:#444}
+#inv .cu{display:flex;gap:30px;margin-bottom:14px;font-size:13px}
+#inv table{width:100%;border-collapse:collapse}
+#inv th{background:#232b30;color:#fff;padding:8px;font-weight:600;font-size:12px;text-align:right}
+#inv td{padding:8px;border-bottom:1px solid #d6dde0;font-size:12px}
+#inv .sec td{background:#e6f3f3;font-weight:700;color:#0b6769}
+#inv .gt{margin-top:14px;display:flex;justify-content:space-between;background:#232b30;color:#fff;padding:12px 16px;font-size:16px;font-weight:800}
+#inv .empty{text-align:center;color:#888;padding:28px}
+@media (max-width:760px){.cust{grid-template-columns:1fr}.row,.row.svc{grid-template-columns:1fr 1fr}.row .t{grid-column:1/-1}.tot{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>پیش‌فاکتور جام‌کاران جهان‌دیده</h1>
+
+<div class="card"><div class="cust">
+<label class="f">نام مشتری<input id="cname"></label>
+<label class="f">شماره تماس<input id="cphone" inputmode="tel"></label>
+<label class="f">تاریخ<input id="cdate"></label>
+</div></div>
+
+<div id="secs"></div>
+
+<div class="bar">
+<button class="p" id="pdf">دریافت PDF پیش‌فاکتور</button>
+<button class="s" id="reset">پاک کردن همه</button>
+<span class="msg" id="msg"></span>
+</div>
+
+<div class="card"><h2>پیش‌نمایش پیش‌فاکتور</h2><div class="body scroll"><div id="inv"></div></div></div>
+</div>
+
+<script>
+const P2E=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,،٬]/g,'');
+const num=v=>{const n=parseFloat(P2E(v));return isFinite(n)?n:0};
+const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SECS=[
+ {id:'glass',title:'نوع شیشه',kind:'glass',items:['سوپر کلیر','شیشه خام','دودی','مشکی','سفید','برنزه']},
+ {id:'svc',title:'خدمات',kind:'svc',items:[['سندبلانست','متر مربع'],['جاساز','عدد'],['سوراخکاری','عدد'],['الگو','عدد']]}
+];
+let rows=[]; // {sec,title,unit,kind,custom}
+const state={};
+function build(){
+ const box=document.getElementById('secs');box.innerHTML='';
+ SECS.forEach(s=>{
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2 data-t="${s.id}">${s.title}<span id="sub-${s.id}"></span></h2><div class="body" id="b-${s.id}"></div>`;
+  box.appendChild(c);
+  const b=c.querySelector('.body');
+  s.items.forEach(it=>{const [t,u]=Array.isArray(it)?it:[it,s.unit];addRow(b,s,t,u,false)});
+  const a=document.createElement('button');a.className='add';a.textContent='+ ردیف دلخواه';
+  a.onclick=()=>{addRow(b,s,'',s.unit||'عدد',true,a)};
+  b.appendChild(a);
+  c.querySelector('h2').onclick=()=>{b.style.display=b.style.display==='none'?'':'none'};
+ });
+}
+function addRow(b,s,t,u,custom,before){
+ const r=document.createElement('div');
+ r.dataset.sec=s.id;r.dataset.kind=s.kind;r.dataset.unit=u||'';
+ const nameHtml=custom?`<input class="nm" placeholder="شرح">`:`<div class="t nm" data-n="${esc(t)}">${esc(t)}<small>${s.kind==='glass'?'قیمت هر متر مربع':'قیمت هر '+esc(u)}</small></div>`;
+ if(s.kind==='glass'){
+  r.className='row';
+  r.innerHTML=`${nameHtml}<label class="f">عرض (سانتی‌متر)<input class="w" inputmode="decimal"></label><label class="f">ارتفاع (سانتی‌متر)<input class="h" inputmode="decimal"></label><label class="f">تعداد<input class="q" inputmode="decimal"></label><label class="f">قیمت هر متر مربع<input class="pr" inputmode="numeric"></label><div class="tot"></div>`;
+ }else{
+  r.className='row svc';
+  r.innerHTML=`${nameHtml}<label class="f">مقدار (${esc(u)})<input class="q" inputmode="decimal"></label><label class="f">قیمت هر ${esc(u)}<input class="pr" inputmode="numeric"></label><div class="tot"></div>`;
+ }
+ r.addEventListener('input',e=>{
+  if(e.target.classList.contains('pr')){const n=num(e.target.value);e.target.value=n?n.toLocaleString('en-US'):''}
+  calc();
+ });
+ before?b.insertBefore(r,before):b.appendChild(r);
+}
+function items(){
+ const out=[];
+ document.querySelectorAll('.row').forEach(r=>{
+  const g=r.dataset.kind==='glass';
+  const nm=r.querySelector('.nm');const name=(nm.tagName==='INPUT'?nm.value:nm.dataset.n).trim();
+  const pr=num(r.querySelector('.pr').value);
+  let qty,desc='',unit=r.dataset.unit;
+  if(g){
+   const w=num(r.querySelector('.w').value),h=num(r.querySelector('.h').value),c=num(r.querySelector('.q').value)||(w&&h?1:0);
+   qty=w*h/10000*c;unit='متر مربع';
+   if(w&&h)desc=`${fa(w)}×${fa(h)} سانتی‌متر، ${fa(c)} عدد`;
+  }else qty=num(r.querySelector('.q').value);
+  const total=Math.round(qty*pr);
+  r.querySelector('.tot').textContent=total?fa(total)+' تومان':'';
+  if(qty>0&&pr>0&&(name||r.dataset.sec)) out.push({sec:r.dataset.sec,name:name||'—',desc,qty,unit,pr,total});
+ });
+ return out;
+}
+function calc(){
+ const it=items();
+ SECS.forEach(s=>{const t=it.filter(i=>i.sec===s.id).reduce((a,b)=>a+b.total,0);document.getElementById('sub-'+s.id).textContent=t?fa(t)+' تومان':''});
+ const num_=localStorage;try{}catch(e){}
+ renderInv(it);
+}
+function renderInv(it){
+ const total=it.reduce((a,b)=>a+b.total,0);
+ const cn=document.getElementById('cname').value,cp=document.getElementById('cphone').value,cd=document.getElementById('cdate').value;
+ let h=`<div class="hd"><div><b>جام‌کاران جهان‌دیده</b>شیشه سکوریت و آینه</div><div class="r"><b style="font-size:18px">پیش‌فاکتور</b>تاریخ: ${esc(cd)||'—'}</div></div>`;
+ h+=`<div class="cu"><div>مشتری: <b>${esc(cn)||'—'}</b></div><div>تلفن: <b>${esc(cp)||'—'}</b></div></div>`;
+ if(!it.length) h+='<div class="empty">هنوز ردیفی با مقدار و قیمت وارد نشده است.</div>';
+ else{
+  h+='<table><thead><tr><th>#</th><th>شرح</th><th>مقدار</th><th>قیمت واحد (تومان)</th><th>مبلغ (تومان)</th></tr></thead><tbody>';
+  let n=0;
+  SECS.forEach(s=>{
+   const l=it.filter(i=>i.sec===s.id);if(!l.length)return;
+   h+=`<tr class="sec"><td colspan="5">${s.title}</td></tr>`;
+   l.forEach(i=>{n++;h+=`<tr><td>${fa(n)}</td><td>${esc(i.name)}${i.desc?`<br><span style="color:#777;font-size:11px">${esc(i.desc)}</span>`:''}</td><td>${fa(i.qty)} ${esc(i.unit)}</td><td>${fa(i.pr)}</td><td>${fa(i.total)}</td></tr>`});
+  });
+  h+='</tbody></table>';
+ }
+ h+=`<div class="gt"><span>جمع کل</span><span>${fa(total)} تومان</span></div>`;
+ document.getElementById('inv').innerHTML=h;
+}
+document.getElementById('cdate').value=new Date().toLocaleDateString('fa-IR-u-nu-arab'.replace('arab','latn')).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+['cname','cphone','cdate'].forEach(i=>document.getElementById(i).addEventListener('input',calc));
+document.getElementById('reset').onclick=()=>{build();['cname','cphone'].forEach(i=>document.getElementById(i).value='');calc()};
+
+let dl=null;
+(async()=>{try{dl=await claude.use('downloads')}catch(e){dl=null}})();
+const msg=t=>document.getElementById('msg').textContent=t||'';
+
+document.getElementById('pdf').onclick=async()=>{
+ msg('در حال ساخت PDF...');
+ try{
+  await document.fonts.ready;
+  const el=document.getElementById('inv');
+  const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  const {jsPDF}=window.jspdf;
+  const pdf=new jsPDF('p','mm','a4');
+  const W=210,H=297,imgH=cv.height*W/cv.width;
+  const pageH=Math.floor(cv.width*H/W);
+  let y=0,first=true;
+  while(y<cv.height){
+   const sl=document.createElement('canvas');sl.width=cv.width;sl.height=Math.min(pageH,cv.height-y);
+   sl.getContext('2d').drawImage(cv,0,y,cv.width,sl.height,0,0,cv.width,sl.height);
+   if(!first)pdf.addPage();first=false;
+   pdf.addImage(sl.toDataURL('image/jpeg',0.95),'JPEG',0,0,W,sl.height*W/cv.width);
+   y+=pageH;
+  }
+  const name='پیش‌فاکتور-'+(document.getElementById('cname').value.trim()||'جام‌کاران')+'.pdf';
+  const blob=pdf.output('blob');
+  if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg('');return}
+  try{await dl.save({filename:name,data:blob})}
+  catch(e){if(e&&e.code==='bad_request'){await dl.save({filename:name,data:new Uint8Array(await blob.arrayBuffer())})}else throw e}
+  msg('');
+ }catch(e){msg(e&&e.code==='declined'?'':'خطا در ساخت PDF: '+(e.message||e))}
+};
+build();calc();
+</script>
+</body>
+</html>
