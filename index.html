@@ -238,6 +238,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='cname'||t.id==='cphone'||t.id==='cdate'){D[t.id]=t.value;calc();return}
  if(t.dataset.flat!==undefined){const c=getM(t),n=c&&c.m.svc;if(n){const x=ST.flat.indexOf(n);if(t.checked&&x<0)ST.flat.push(n);if(!t.checked&&x>=0)ST.flat.splice(x,1);saveST();render()}return}
  if(t.tagName!=='SELECT')return;
  if(assign(t)){if(t.dataset.f==='u'||t.dataset.f==='svc')render();else calc()}
@@ -322,8 +323,15 @@ const msg=t=>document.getElementById('msg').textContent=t||'';
 async function makePdf(){
  msg('در حال ساخت PDF...');
  try{
+  ['cname','cphone','cdate'].forEach(i=>D[i]=document.getElementById(i).value);
+  calc();
   await document.fonts.ready;
-  const cv=await html2canvas(document.getElementById('inv'),{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  const host=document.createElement('div');
+  host.style.cssText='position:absolute;left:-10000px;top:0;width:794px;background:#fff';
+  host.appendChild(document.getElementById('inv').cloneNode(true));
+  document.body.appendChild(host);
+  let cv;
+  try{cv=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#ffffff',useCORS:true})}finally{host.remove()}
   const {jsPDF}=window.jspdf;const pdf=new jsPDF('p','mm','a4');
   const W=210,H=297,pageH=Math.floor(cv.width*H/W);
   let y=0,first=true;
