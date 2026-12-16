@@ -33,7 +33,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-of
 .ih{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding-bottom:6px}
 .ih .f{flex:1 1 150px}
 .seg{display:flex;margin:0 0 12px}.seg button{flex:1;padding:10px;font-size:15px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line)}.seg button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.chk{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}.chk input{width:auto}
+.ih .qs{flex:0 0 76px}.ih .chk{flex:0 0 auto;padding-bottom:8px}.chk{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}.chk input{width:auto}
 .isub{flex:1 1 150px;font-weight:700;color:var(--teal);font-size:13px;padding-bottom:7px;text-align:left}
 .qa{display:flex;gap:4px}.qa select,.qa input{flex:1;min-width:0}
 .sz{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:8px 0;border-top:1px dashed var(--line)}
@@ -156,9 +156,11 @@ function itemHtml(k,it,i){
  const uo=Object.keys(UN).map(k=>`<option value="${k}"${k===it.u?' selected':''}>${UN[k]}</option>`).join('');
  const U=`<label class="f u"><em>واحد</em><select data-f="u">${uo}</select></label>`;
  const P=`<label class="f"><em>${flat?'مبلغ':'قیمت هر '+UN[it.u]} (ریال)</em><input data-f="p" inputmode="numeric" value="${esc(it.p)}"></label>`;
- const hd=flat?A+P:(own?T+A:A+T)+U+P;
+ const FL=own?'':`<label class="chk"><input type="checkbox" data-flat${flat?' checked':''}${it.svc?'':' disabled'}> بدون ابعاد</label>`;
+ const Q=`<label class="f qs"><em>تعداد</em><input data-fq inputmode="decimal" value="${esc(it.sizes[0].q)}"></label>`;
+ const hd=flat?A+FL+P+Q:(own?T+A:A+FL+T)+U+P;
  const u=flat?'cnt':it.u,szs=flat?it.sizes.slice(0,1):it.sizes;
- return `<div class="item" data-k="${k}" data-i="${i}"><div class="ih">${hd}<div class="isub"></div><button class="x" data-act="delItem" title="حذف">✕</button></div>${szs.map((z,j)=>sizeHtml(z,j,u)).join('')}${flat?'':'<button class="addsz" data-act="addSize">＋ سایز / اندازه دیگر</button>'}</div>`;
+ return `<div class="item" data-k="${k}" data-i="${i}"><div class="ih">${hd}<div class="isub"></div><button class="x" data-act="delItem" title="حذف">✕</button></div>${flat?'':szs.map((z,j)=>sizeHtml(z,j,u)).join('')}${flat?'':'<button class="addsz" data-act="addSize">＋ سایز / اندازه دیگر</button>'}</div>`;
 }
 
 function render(){
@@ -231,11 +233,12 @@ document.addEventListener('input',e=>{
  if(t.id==='cname'||t.id==='cphone'||t.id==='cdate'){D[t.id]=t.value;calc();return}
  if(t.dataset.sl){const key=t.dataset.sl,i=+t.dataset.i,old=ST[key][i];ST[key][i]=t.value;if(key==='svcs'){const x=ST.flat.indexOf(old);if(x>=0)ST.flat[x]=t.value}saveST();return}
  if(t.tagName==='SELECT')return;
+ if(t.dataset.fq!==undefined){const c=getM(t);if(c){c.m.sizes[0].q=t.value;calc()}return}
  if(assign(t))calc();
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.dataset.fl!==undefined){const n=ST.svcs[+t.dataset.fl],x=ST.flat.indexOf(n);if(t.checked&&x<0)ST.flat.push(n);if(!t.checked&&x>=0)ST.flat.splice(x,1);saveST();return}
+ if(t.dataset.flat!==undefined){const c=getM(t),n=c&&c.m.svc;if(n){const x=ST.flat.indexOf(n);if(t.checked&&x<0)ST.flat.push(n);if(!t.checked&&x>=0)ST.flat.splice(x,1);saveST();render()}return}
  if(t.tagName!=='SELECT')return;
  if(assign(t)){if(t.dataset.f==='u'||t.dataset.f==='svc')render();else calc()}
 });
@@ -280,7 +283,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- تنظیمات ---------- */
 function setRender(){
- const L=(key,title)=>`<div class="sl"><h3>${title}</h3>${ST[key].map((v,i)=>`<div class="slr"><input data-sl="${key}" data-i="${i}" value="${esc(v)}">${key==='svcs'?`<label class="chk"><input type="checkbox" data-fl="${i}"${ST.flat.includes(v)?' checked':''}> بدون ابعاد</label>`:''}<button class="x" data-act="sDel" data-key="${key}" data-i="${i}">✕</button></div>`).join('')}<div class="slr"><input id="new-${key}" placeholder="مورد جدید"><button class="mini" data-act="sAdd" data-key="${key}">＋</button></div></div>`;
+ const L=(key,title)=>`<div class="sl"><h3>${title}</h3>${ST[key].map((v,i)=>`<div class="slr"><input data-sl="${key}" data-i="${i}" value="${esc(v)}"><button class="x" data-act="sDel" data-key="${key}" data-i="${i}">✕</button></div>`).join('')}<div class="slr"><input id="new-${key}" placeholder="مورد جدید"><button class="mini" data-act="sAdd" data-key="${key}">＋</button></div></div>`;
  document.getElementById('setBody').innerHTML=L('th','ضخامت‌ها (میل)')+L('colors','رنگ / نوع شیشه')+L('svcs','خدمات')+embHtml()+
  `<div class="sl"><h3>پشتیبان‌گیری</h3><div class="slr"><button class="s" data-act="export">دانلود فایل پشتیبان</button><button class="s" data-act="pick">بازیابی از فایل</button></div><input type="file" id="file" accept=".json,application/json" hidden><textarea id="bk" placeholder="متن پشتیبان اینجا نمایش داده می‌شود؛ برای بازیابی هم می‌توانید متن را اینجا بچسبانید"></textarea><button class="s" data-act="restoreTxt">بازیابی از متن</button> <span class="msg" id="smsg"></span></div>`;
  document.getElementById('file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(String(r.result));r.readAsText(f)};
