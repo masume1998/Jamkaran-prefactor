@@ -180,7 +180,7 @@ input,select,textarea{border-radius:10px;background:#fff}
 </aside>
 <main>
  <div class="mh"><div><h1 id="ttl">پیش‌فاکتور</h1><div class="msg"><span id="cur"></span> <span id="msg"></span></div></div>
-  <div class="mact"><button class="pill" data-act="newInv">جدید</button><button class="pill" data-act="save">ذخیره</button></div></div>
+  <div class="mact"><button class="pill" data-act="newInv">جدید</button><button class="pill" data-act="toInv" id="btnInv">ساخت فاکتور</button><button class="pill" data-act="save">ذخیره</button></div></div>
  <div class="tabs"><button data-act="view" data-v="form" class="on">فرم</button><button data-act="view" data-v="prev">پیش‌نمایش</button></div>
  <div class="cols" data-v="form">
   <div class="formcol" id="formcol">
@@ -194,22 +194,20 @@ input,select,textarea{border-radius:10px;background:#fff}
     <div class="seg"><button data-act="mode" data-m="own">شیشه از ما</button><button data-act="mode" data-m="cust">شیشه از مشتری</button></div>
     <div class="card" id="card-own"><h2>شیشه از ما<span id="sub-own"></span></h2><div class="body" id="b-own"></div></div>
     <div class="card"><h2>خدمات<span id="sub-cust"></span></h2><div class="body" id="b-cust"></div></div>
-    <div class="card"><h2>واریز</h2><div class="body"><label class="f"><em>شماره کارت برای واریز (در پیش‌فاکتور چاپ می‌شود)</em><select id="cardsel"></select></label></div></div>
-    <div style="margin:10px 0"><button class="s" data-act="reset">پاک کردن همه ردیف‌ها</button></div>
+    <div class="card" id="paycard"><h2>واریز</h2><div class="body"><label class="f"><em>شماره کارت برای واریز (در پیش‌فاکتور چاپ می‌شود)</em><select id="cardsel"></select></label><button class="addb" data-act="cardQa">＋ افزودن شماره کارت</button><div class="qa" id="cardnew" hidden><input id="cardin" inputmode="numeric" placeholder="شماره کارت جدید و Enter"><button class="mini" data-act="cardOk">✓</button></div></div></div>
    </div>
    <div id="pane-inv" hidden>
-    <div class="card"><h2>شیشه</h2><div class="body"><div id="i-r"></div><button class="addb" data-act="iAdd" data-k="r">+ شیشه</button></div></div>
-    <div class="card"><h2>یراق‌آلات</h2><div class="body"><div id="i-h"></div><button class="addb" data-act="iAdd" data-k="h">+ یراق‌آلات</button></div></div>
-    <div class="card"><h2>اجرت نصب</h2><div class="body"><div id="i-f"></div><button class="addb" data-act="iAdd" data-k="f">+ اجرت نصب</button></div></div>
+        <div class="card"><h2>یراق‌آلات</h2><div class="body"><div id="i-h"></div><button class="addb" data-act="iAdd" data-k="h">+ یراق‌آلات</button></div></div>
     <div class="card"><h2>بخش دلخواه</h2><div class="body"><label class="f"><em>عنوان بخش (اختیاری؛ اگر خالی بماند در فاکتور چاپی عنوانی نمی‌آید)</em><input id="i-ttl"></label><div id="i-o" style="margin-top:8px"></div><button class="addb" data-act="iAdd" data-k="o">+ ردیف</button></div></div>
    </div>
+   <div style="margin:10px 0"><button class="s" data-act="reset">پاک کردن همه ردیف‌ها</button></div>
   </div>
   <div class="prevcol"><div class="card pvcard">
    <div class="pv" id="pv-pre"><div id="inv"></div></div>
    <div class="pv" id="pv-inv" hidden><div class="sheet" id="sheet"><div class="pad"><header><div class="brand"><img src="data:image/png;base64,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" alt="لوگو"><div><b>جام‌کاران جهان‌دیده</b><small>صنایع تولید شیشه سکوریت و آینه</small></div></div><div class="invh"><h1>فاکتور</h1><small id="s-pd"></small></div></header>
 <div class="to" id="s-to"></div>
 <table><thead><tr><th>#</th><th style="width:28%">شرح</th><th>ابعاد (cm)</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody id="s-tb"></tbody></table><div class="itot" id="s-tf"></div></div>
-<footer class="pad"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8m0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg><span><b>کارخانه</b>اتوبان آیت‌اله سعیدی، چهاردانگه، ورودی جدید شهرک صنعتی، خیابان ناصر، پلاک ۲۳، جام‌کاران جهان‌دیده</span></div><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 1-.25 3.6.6 1 1V20l-1 1A17 17 0 0 1 3 4l1-1h3.500l1 1 .6 3.6-.3 1z"/></svg><span><b>شماره تماس</b>۰۲۱-۵۵۲۶۸۷۳۸<br>۰۹۱۲۱۸۶۱۷۹۳</span></div></footer><div class="band"></div></div></div>
+<footer class="pad"><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a8 8 0 0 0-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 0 0-8-8m0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg><span><b>کارخانه</b>اتوبان آیت‌اله سعیدی، چهاردانگه، ورودی جدید شهرک صنعتی، خیابان ناصر، پلاک ۲۳، جام‌کاران جهان‌دیده</span></div><div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2 1-.25 3.6.6 1 1V20l-1 1A17 17 0 0 1 3 4l1-1h3.500l1 1 .6 3.6-.3 1z"/></svg><span><b>شماره تماس</b>۰۲۱-۵۵۲۶۸۷۳۸</span></div></footer><div class="band"></div></div></div>
   </div></div>
  </div>
 </main></div>
@@ -254,7 +252,7 @@ const D={cname:'',cphone:'',cdate:new Date().toLocaleDateString('fa-IR'),mode:'o
 D.own=[newItem('own')];D.cust=[newItem('cust')];
 const SEC={own:{inv:'شیشه تأمین‌شده توسط جام‌کاران',add:'＋ افزودن شیشه'},cust:{inv:'خدمات',add:'＋ افزودن خدمات'}};
 const secTitle=k=>k==='own'?SEC.own.inv:(D.mode==='cust'?'خدمات اجرتی (شیشه مشتری)':'خدمات');
-function syncMode(){document.querySelectorAll('[data-act="mode"]').forEach(b=>b.classList.toggle('on',b.dataset.m===D.mode));document.getElementById('card-own').style.display=D.mode==='own'?'':'none'}
+function syncMode(){document.querySelectorAll('[data-act="mode"]').forEach(b=>b.classList.toggle('on',b.dataset.m===G().mode));document.getElementById('card-own').style.display=G().mode==='own'?'':'none'}
 const DLV={'1':15,'3':10,'7':0},DLS={'1':'یک‌روزه','3':'سه‌روزه','7':'هفت‌روزه'};
 const UN={m2:'متر مربع',len:'متر طول',cnt:'عدد'};
 
@@ -288,7 +286,7 @@ function itemHtml(k,it,i){
 
 function render(){
  ['own','cust'].forEach(k=>{
-  document.getElementById('b-'+k).innerHTML=D[k].map((it,i)=>itemHtml(k,it,i)).join('')+`<button class="add" data-act="addItem" data-k="${k}">${SEC[k].add}</button>`;
+  document.getElementById('b-'+k).innerHTML=G()[k].map((it,i)=>itemHtml(k,it,i)).join('')+`<button class="add" data-act="addItem" data-k="${k}">${SEC[k].add}</button>`;
  });
  fillCards();
  calc();
@@ -303,10 +301,9 @@ function calcSize(s,u,pr,flat){
  return {qty,dims,cnt,p,total:qty>0&&p>0?Math.round(qty*p):0};
 }
 function calc(){
- if(DOC!=='pre')return;
  const lines={own:[],cust:[]},sub={own:0,cust:0};
- ['own','cust'].forEach(k=>D[k].forEach((it,i)=>{
-  if(k==='own'&&D.mode==='cust')return;
+ ['own','cust'].forEach(k=>G()[k].forEach((it,i)=>{
+  if(k==='own'&&G().mode==='cust')return;
   const flat=k==='cust'&&ST.flat.includes(it.svc),u=flat?'cnt':it.u,szs=flat?it.sizes.slice(0,1):it.sizes;
   const el=document.querySelector(`.item[data-k="${k}"][data-i="${i}"]`);let is=0;
   const name=k==='own'?`${it.color||'شیشه'} ${fmtTh(it.th)}`.trim():flat?(it.svc||'خدمات'):`${it.svc||'خدمات'}${it.th?' — '+fmtTh(it.th):''}`;
@@ -322,7 +319,8 @@ function calc(){
  const g=sub.own+sub.cust;GT=g;
  document.getElementById('gt').textContent=fa(g)+' ریال';
  document.getElementById('gsub').textContent=(sub.own&&sub.cust)?`شیشه از ما: ${fa(sub.own)} | خدمات: ${fa(sub.cust)}`:'';
- renderInv(lines,g);
+ LN={lines,g};
+ if(DOC==='pre')renderInv(lines,g);else sheetI();
 }
 function renderInv(lines,g){
  const $=i=>document.getElementById(i);
@@ -338,7 +336,7 @@ function renderInv(lines,g){
 }
 
 /* ---------- رویدادها ---------- */
-const getM=el=>{const it=el.closest('.item');return it?{it,k:it.dataset.k,i:+it.dataset.i,m:D[it.dataset.k][+it.dataset.i]}:null};
+const getM=el=>{const it=el.closest('.item');return it?{it,k:it.dataset.k,i:+it.dataset.i,m:G()[it.dataset.k][+it.dataset.i]}:null};
 function assign(t){
  const f=t.dataset.f;if(!f)return false;
  const c=getM(t);if(!c)return false;
@@ -376,6 +374,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'){e.preventDefault();qaCommit(t)}
   if(e.key==='Escape'){const c=getM(t);delete c.m._qa;render()}
  }
+ if(e.key==='Enter'&&t.id==='cardin'){e.preventDefault();cardCommit();return}
  if(e.key==='Enter'&&t.tagName==='INPUT'&&t.type!=='checkbox'&&t.dataset.qa===undefined&&t.closest('#formcol')){e.preventDefault();enterNext(t)}
  if(t.id&&t.id.startsWith('new-')&&e.key==='Enter'){e.preventDefault();setAdd(t.id.slice(4))}
 });
@@ -384,18 +383,18 @@ function setAdd(key){const inp=document.getElementById('new-'+key);const v=inp.v
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,c=getM(b);
- if(a==='addItem'){D[b.dataset.k].push(newItem(b.dataset.k));render()}
- else if(a==='delItem'){D[c.k].splice(c.i,1);if(!D[c.k].length)D[c.k].push(newItem(c.k));render()}
+ if(a==='addItem'){G()[b.dataset.k].push(newItem(b.dataset.k));render()}
+ else if(a==='delItem'){G()[c.k].splice(c.i,1);if(!G()[c.k].length)G()[c.k].push(newItem(c.k));render()}
  else if(a==='addSize'){c.m.sizes.push(newSize());render()}
  else if(a==='delSize'){const j=+b.closest('.sz').dataset.s;c.m.sizes.splice(j,1);if(!c.m.sizes.length)c.m.sizes.push(newSize());render()}
  else if(a==='qa'){c.m._qa=true;render()}
  else if(a==='qaok')qaCommit(b.closest('.qa').querySelector('input'));
- else if(a==='reset'){D.own=[newItem('own')];D.cust=[newItem('cust')];render()}
+ else if(a==='reset'){const X=G();X.own=[newItem('own')];X.cust=[newItem('cust')];if(DOC==='inv'){S.h=[];S.o=[{...blank(),q:'1'}];S.ot=''}render();if(DOC==='inv')editorI()}
  else if(a==='gear'){setRender();document.getElementById('ov').classList.add('on')}
- else if(a==='closeSet'){document.getElementById('ov').classList.remove('on');if(DOC==='pre')render();else editorI()}
+ else if(a==='closeSet'){document.getElementById('ov').classList.remove('on');render();if(DOC==='inv')editorI()}
  else if(a==='sAdd')setAdd(b.dataset.key);
  else if(a==='sDel'){const key=b.dataset.key,i=+b.dataset.i;if(key==='svcs'){const x=ST.flat.indexOf(ST.svcs[i]);if(x>=0)ST.flat.splice(x,1)}ST[key].splice(i,1);saveST();setRender()}
- else if(a==='mode'){D.mode=b.dataset.m;syncMode();calc()}
+ else if(a==='mode'){G().mode=b.dataset.m;syncMode();calc()}
  else if(a==='export')exportBk();
  else if(a==='pick')document.getElementById('file').click();
  else if(a==='restoreTxt')restore(document.getElementById('bk').value);
@@ -403,8 +402,11 @@ document.addEventListener('click',e=>{
  else if(a==='delEmb'){EMB='';try{localStorage.removeItem(LSE)}catch(e){}setRender();calc()}
  else if(a==='doc'){saveCur(true);setDoc(b.dataset.t)}
  else if(a==='view')setView(b.dataset.v);
- else if(a==='iAdd'){const k=b.dataset.k;S[k].push(k=='h'||k=='o'?{...blank(),q:'1'}:k=='f'?{...blank(),d:'اجرت نصب',q:'1'}:glassI());editorI()}
- else if(a==='iDel'){S[b.dataset.k].splice(+b.dataset.i,1);if(!S.r.length)S.r=[glassI()];editorI()}
+ else if(a==='iAdd'){const k=b.dataset.k;S[k].push({...blank(),q:'1'});editorI()}
+ else if(a==='iDel'){S[b.dataset.k].splice(+b.dataset.i,1);editorI()}
+ else if(a==='cardQa'){document.getElementById('cardnew').hidden=false;document.getElementById('cardin').focus()}
+ else if(a==='cardOk')cardCommit();
+ else if(a==='toInv')toInvoice();
  else if(a==='hist')histOpen();
  else if(a==='closeHist')closeHist();
  else if(a==='hOpen')loadRec(b.dataset.id);
@@ -417,14 +419,14 @@ document.addEventListener('click',e=>{
 /* ---------- تاریخچه ---------- */
 const LSH='jk_prefactor_history_v1';
 let HIST=[];try{const j=JSON.parse(localStorage.getItem(LSH));if(Array.isArray(j))HIST=j}catch(e){}
-let GT=0,CONF='',HQ='',DOC='pre';
+let GT=0,CONF='',HQ='',DOC='pre',LN={lines:{own:[],cust:[]},g:0};
 const CK={cname:'cname',cphone:'cphone',cdate:'cdate',cproj:'pj'};
 const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const blank=()=>({d:'',l:'',w:'',q:'',p:'',u:'n'}),glassI=()=>({...blank(),u:'m'});
-const freshS=()=>({id:null,cname:'',cphone:'',cdate:today(),pj:'',r:[glassI()],h:[],f:[{...blank(),d:'اجرت نصب',q:'1'}],o:[{...blank(),q:'1'}],ot:''});
+const freshS=()=>({id:null,cname:'',cphone:'',cdate:today(),pj:'',mode:'own',own:[newItem('own')],cust:[newItem('cust')],h:[],o:[{...blank(),q:'1'}],ot:''});
 let S=freshS();
-const A=()=>DOC==='pre'?D:S;
-const recalc=()=>DOC==='pre'?calc():sheetI();
+const A=()=>DOC==='pre'?D:S,G=A;
+const recalc=()=>calc();
 const saveH=()=>{try{localStorage.setItem(LSH,JSON.stringify(HIST))}catch(e){flash('حافظه مرورگر پر است؛ ذخیره نشد.')}};
 const flash=t=>{msg(t);clearTimeout(flash.h);flash.h=setTimeout(()=>msg(''),3500)};
 const curNote=()=>{document.getElementById('cur').textContent=A().id?'در تاریخچه ذخیره است':''};
@@ -437,7 +439,7 @@ function saveCur(quiet){
  if(!hasContent()){if(!quiet)flash('فاکتور خالی است.');return false}
  const a=A();if(!a.id)a.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const base={id:a.id,type:DOC,t:Date.now(),cname:a.cname,cphone:a.cphone,cdate:a.cdate,pj:a.pj||'',total:GT};
- const r=DOC==='pre'?{...base,mode:D.mode,card:D.card||'',own:clone2(D.own),cust:clone2(D.cust)}:{...base,r:clone2(S.r),h:clone2(S.h),f:clone2(S.f),o:clone2(S.o),ot:S.ot||''};
+ const r=DOC==='pre'?{...base,mode:D.mode,card:D.card||'',own:clone2(D.own),cust:clone2(D.cust)}:{...base,mode:S.mode,own:clone2(S.own),cust:clone2(S.cust),h:clone2(S.h),o:clone2(S.o),ot:S.ot||''};
  const x=HIST.findIndex(h=>h.id===r.id);if(x>=0)HIST[x]=r;else HIST.unshift(r);
  saveH();curNote();if(!quiet)flash('در تاریخچه ذخیره شد.');return true;
 }
@@ -447,12 +449,14 @@ function newInv(){
  else S=freshS();
  setDoc(DOC);flash('سند جدید آماده است.');
 }
+const legacyCust=r=>{const cu=clone2(r.cust||[]).filter(it=>it.svc||num(it.p)).concat((r.f||[]).filter(z=>num(z.p)).map(z=>({svc:'اجرت نصب',th:'',u:'cnt',p:z.p,sizes:[{w:'',h:'',q:z.q||'1'}]})));return cu.length?cu:[newItem('cust')]};
+const legacy=rows=>{const L=(rows||[]).filter(z=>z.d||num(z.p)).map(z=>({th:'',color:z.d||'',u:{m:'m2',t:'len',n:'cnt'}[z.u]||'m2',p:z.p||'',dl:'7',sizes:[{w:z.l||'',h:z.w||'',q:z.q||''}]}));return L.length?L:[newItem('own')]};
 function loadRec(id){
  saveCur(true);
  const r=HIST.find(h=>h.id===id);if(!r)return;
  const t=r.type==='inv'?'inv':'pre',c=o=>clone2(o);
  if(t==='pre'){D.id=r.id;D.cname=r.cname||'';D.cphone=r.cphone||'';D.cdate=r.cdate||'';D.mode=r.mode==='cust'?'cust':'own';D.card=r.card||'';D.own=c(r.own&&r.own.length?r.own:[newItem('own')]);D.cust=c(r.cust&&r.cust.length?r.cust:[newItem('cust')])}
- else S={id:r.id,cname:r.cname||'',cphone:r.cphone||'',cdate:r.cdate||'',pj:r.pj||'',r:c(r.r&&r.r.length?r.r:[glassI()]),h:c(r.h||[]),f:c(r.f||[]),o:c(r.o||[{...blank(),q:'1'}]),ot:r.ot||''};
+ else S={id:r.id,cname:r.cname||'',cphone:r.cphone||'',cdate:r.cdate||'',pj:r.pj||'',mode:r.mode==='cust'?'cust':'own',own:c(r.own&&r.own.length?r.own:legacy(r.r)),cust:legacyCust(r),h:c(r.h||[]),o:c(r.o||[{...blank(),q:'1'}]),ot:r.ot||''};
  setDoc(t);closeHist();window.scrollTo(0,0);
 }
 function histOpen(){CONF='';HQ='';document.getElementById('histBody').innerHTML='<input id="hq" placeholder="جستجوی نام مشتری، تلفن یا تاریخ"><div id="hl"></div>';histList();document.getElementById('ovh').classList.add('on')}
@@ -462,10 +466,11 @@ function histList(){
  document.getElementById('hl').innerHTML=l.length?l.map(h=>`<div class="hrow"><div class="hi"><b>${esc(h.cname||'بدون نام')}</b><span class="bd">${h.type==='inv'?'فاکتور':'پیش‌فاکتور'}</span><span class="msg">${esc(h.cdate||'')} · ذخیره: ${new Date(h.t).toLocaleString('fa-IR')}</span></div><div class="ht">${fa(h.total||0)} ریال</div><button class="s" data-act="hOpen" data-id="${esc(h.id)}">باز کردن</button><button class="x${CONF===h.id?' red':''}" data-act="hDel" data-id="${esc(h.id)}">${CONF===h.id?'تأیید حذف':'✕'}</button></div>`).join(''):'<div class="msg" style="padding:14px 0">چیزی ذخیره نشده است.</div>';
 }
 
+function cardCommit(){const i=document.getElementById('cardin'),v=i.value.trim();if(v){if(!ST.cards.includes(v)){ST.cards.push(v);saveST()}D.card=v}i.value='';document.getElementById('cardnew').hidden=true;fillCards();calc()}
 function fillCards(){const e=document.getElementById('cardsel');if(e)e.innerHTML=opts(ST.cards,D.card,'بدون شماره کارت')}
 const fmtCard=c=>{const d=P2E(c).replace(/\D/g,'');return (d.length===16?d.replace(/(\d{4})(?=\d)/g,'$1 '):String(c)).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])};
 function enterNext(t){
- const vis=el=>!el.closest('[hidden]')&&!(el.closest('#card-own')&&DOC==='pre'&&D.mode==='cust')&&!(el.closest('.projf')&&DOC==='pre');
+ const vis=el=>!el.closest('[hidden]')&&!(el.closest('#card-own')&&G().mode==='cust')&&!(el.closest('.projf')&&DOC==='pre');
  const all=[...document.getElementById('formcol').querySelectorAll('input')].filter(el=>el.type!=='checkbox'&&!el.disabled&&el.dataset.qa===undefined&&vis(el));
  const row=t.closest('.sz,.irow');
  if(row){
@@ -473,7 +478,7 @@ function enterNext(t){
   if(ins[ins.length-1]===t&&rows[rows.length-1]===row){
    const it=row.closest('.item');
    if(it){const c=getM(it);c.m.sizes.push(newSize());render();const l=document.querySelectorAll(`.item[data-k="${c.k}"][data-i="${c.i}"] .sz`);l[l.length-1].querySelector('input').focus()}
-   else{const k=holder.id.slice(2);S[k].push(k=='h'||k=='o'?{...blank(),q:'1'}:k=='f'?{...blank(),d:'اجرت نصب',q:'1'}:glassI());editorI();const l=document.querySelectorAll(`#i-${k} .irow`);l[l.length-1].querySelector('input').focus()}
+   else{const k=holder.id.slice(2);S[k].push({...blank(),q:'1'});editorI();const l=document.querySelectorAll(`#i-${k} .irow`);l[l.length-1].querySelector('input').focus()}
    return;
   }
  }
@@ -486,12 +491,22 @@ function setView(v){document.querySelector('.cols').dataset.v=v;document.querySe
 function setDoc(t){
  DOC=t;
  document.querySelectorAll('[data-act="doc"]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- [['pane-pre','pre'],['pane-inv','inv'],['pv-pre','pre'],['pv-inv','inv']].forEach(([i,k])=>document.getElementById(i).hidden=t!==k);
+ [['pane-inv','inv'],['paycard','pre'],['pv-pre','pre'],['pv-inv','inv']].forEach(([i,k])=>document.getElementById(i).hidden=t!==k);
  document.getElementById('ttl').textContent=t==='pre'?'پیش‌فاکتور':'فاکتور';
  document.getElementById('formcol').classList.toggle('isinv',t==='inv');
+ document.getElementById('btnInv').hidden=t!=='pre';
  putCust();
- if(t==='pre'){syncMode();render()}else editorI();
+ syncMode();render();if(t==='inv')editorI();
  curNote();setView('form');
+}
+
+/* ---------- تبدیل پیش‌فاکتور به فاکتور ---------- */
+function toInvoice(){
+ saveCur(true);
+ const P=clone2(D);
+ setDoc('inv');saveCur(true);
+ S=freshS();S.cname=P.cname;S.cphone=P.cphone;S.cdate=P.cdate;S.mode=P.mode;S.own=P.own;S.cust=P.cust;
+ setDoc('inv');flash('فاکتور از روی پیش‌فاکتور ساخته شد. پیش‌فاکتور دست‌نخورده ماند.');
 }
 
 /* ---------- فاکتور ---------- */
@@ -499,13 +514,15 @@ const UI={m:'متر مربع',t:'متر طول'},fd=n=>n.toLocaleString('fa-IR')
 const sizeI=r=>r.u=='m'?num(r.l)*num(r.w)/1e4*num(r.q):r.u=='t'?num(r.l)/100*num(r.q):0;
 const calcR=r=>num(r.p)*(UI[r.u]?sizeI(r):num(r.q));
 const trI=(r,n)=>{const l=num(r.l),w=num(r.w),q=num(r.q),p=num(r.p),t=calcR(r);return `<tr><td>${fd(n)}</td><td>${esc(r.d)}</td><td>${l||w?fd(l)+(w?' × '+fd(w):''):''}</td><td>${q?fd(q):''}</td><td>${p?faR(p):''}</td><td>${t?faR(t):''}</td></tr>`};
+const trL=(i,n)=>`<tr><td>${fd(n)}</td><td>${esc(i.name)}</td><td>${i.dims}</td><td>${i.cnt?fa(i.cnt):''}</td><td>${faR(i.p)}</td><td>${faR(i.total)}</td></tr>`;
 function sheetI(){
  const $=i=>document.getElementById(i);
  $('s-pd').textContent='تاریخ: '+S.cdate;
- const add=a=>a.reduce((x,r)=>x+calcR(r),0),used=r=>num(r.p);
- const G=[['شیشه',S.r.filter(r=>r.d||num(r.p)),'جمع شیشه'],['یراق‌آلات',S.h.filter(used),'جمع یراق‌آلات'],['اجرت نصب',S.f.filter(used),'جمع اجرت نصب'],[S.ot||'',S.o.filter(used),'جمع '+(S.ot||'سایر موارد')]].filter(g=>g[1].length);
+ const sumL=a=>a.reduce((x,i)=>x+i.total,0),add=a=>a.reduce((x,r)=>x+calcR(r),0),used=r=>num(r.p);
+ const gl=LN.lines.own,sv=LN.lines.cust,h=S.h.filter(used),o=S.o.filter(used);
+ const GR=[['شیشه',gl,'جمع شیشه',sumL(gl),trL],['خدمات',sv,'جمع خدمات',sumL(sv),trL],['یراق‌آلات',h,'جمع یراق‌آلات',add(h),trI],[S.ot||'',o,'جمع '+(S.ot||'سایر موارد'),add(o),trI]].filter(g=>g[1].length);
  let n=0,all=0,rows='',sums='';
- G.forEach(([t,a,label])=>{const x=add(a);all+=x;rows+=(t?`<tr class="sec"><td colspan="6">${t}</td></tr>`:'')+a.map(r=>trI(r,++n)).join('');sums+=`<div><span>${label}</span><span>${faR(x)}</span></div>`});
+ GR.forEach(([t,a,label,x,fn])=>{all+=x;rows+=(t?`<tr class="sec"><td colspan="6">${t}</td></tr>`:'')+a.map(r=>fn(r,++n)).join('');sums+=`<div><span>${label}</span><span>${faR(x)}</span></div>`});
  $('s-tb').innerHTML=rows;$('s-tf').innerHTML=sums+`<div class="g"><span>جمع کل (ریال)</span><span>${faR(all)}</span></div>`;
  $('s-to').innerHTML=`<div>${S.cname?`<b>${esc(S.cname)}</b>`:''}${S.pj?`<div>نام پروژه: ${esc(S.pj)}</div>`:''}</div>${S.cphone?`<div>شماره تماس: ${esc(S.cphone)}</div>`:''}`;
  GT=all;$('gt').textContent=faR(all)+' ریال';$('gsub').textContent='';
@@ -515,11 +532,11 @@ function listI(k){
  return S[k].map((r,i)=>{
   const del=`<button class="x ix" data-act="iDel" data-k="${k}" data-i="${i}" aria-label="حذف ردیف">×</button>`;
   if(k=='h')return `<div class="irow"><b class="s6">یراق ${fd(i+1)}</b>${inp(i,'d','نام یراق','s6','text')}${inp(i,'q','تعداد','s3')}${inp(i,'p','قیمت واحد','s3')}${del}</div>`;
-  return `<div class="irow"><b class="s6">${k=='f'?'اجرت':k=='o'?'ردیف':'شیشه'} ${fd(i+1)}</b>${inp(i,'d',k=='f'?'شرح اجرت':k=='o'?'شرح':'شرح شیشه','s6','text')}${inp(i,'l','طول cm','s3')}${inp(i,'w','عرض cm','s3')}${inp(i,'q','تعداد','s2')}${inp(i,'p','قیمت واحد','s2')}<select class="s2" data-i="${i}" data-ik="u" aria-label="واحد قیمت">${[['m','متر مربع'],['t','متر طول'],['n','عددی']].map(([v,t])=>`<option value="${v}"${r.u==v?' selected':''}>${t}</option>`).join('')}</select>${del}</div>`}).join('');
+  return `<div class="irow"><b class="s6">ردیف ${fd(i+1)}</b>${inp(i,'d','شرح','s6','text')}${inp(i,'l','طول cm','s3')}${inp(i,'w','عرض cm','s3')}${inp(i,'q','تعداد','s2')}${inp(i,'p','قیمت واحد','s2')}<select class="s2" data-i="${i}" data-ik="u" aria-label="واحد قیمت">${[['m','متر مربع'],['t','متر طول'],['n','عددی']].map(([v,t])=>`<option value="${v}"${r.u==v?' selected':''}>${t}</option>`).join('')}</select>${del}</div>`}).join('');
 }
-function editorI(){['r','h','f','o'].forEach(k=>document.getElementById('i-'+k).innerHTML=listI(k));document.getElementById('i-ttl').value=S.ot||'';sheetI()}
+function editorI(){['h','o'].forEach(k=>document.getElementById('i-'+k).innerHTML=listI(k));document.getElementById('i-ttl').value=S.ot||'';sheetI()}
 document.getElementById('i-ttl').addEventListener('input',e=>{S.ot=e.target.value;sheetI()});
-['r','h','f','o'].forEach(k=>document.getElementById('i-'+k).addEventListener('input',e=>{const d=e.target.dataset;if(d.ik===undefined)return;if(d.ik==='p'){const n=num(e.target.value);e.target.value=n?n.toLocaleString('en-US'):''}S[k][+d.i][d.ik]=e.target.value;sheetI()}));
+['h','o'].forEach(k=>document.getElementById('i-'+k).addEventListener('input',e=>{const d=e.target.dataset;if(d.ik===undefined)return;if(d.ik==='p'){const n=num(e.target.value);e.target.value=n?n.toLocaleString('en-US'):''}S[k][+d.i][d.ik]=e.target.value;sheetI()}));
 
 /* ---------- تنظیمات ---------- */
 function setRender(){
@@ -587,7 +604,7 @@ async function makePdf(){
  c.querySelector('.invh h1').textContent='پیش‌فاکتور';
  c.querySelector('thead tr').innerHTML='<th>#</th><th style="width:26%">شرح</th><th>ابعاد (cm)</th><th>تعداد</th><th>تحویل</th><th>قیمت واحد</th><th>جمع</th>';
  const nt=document.createElement('div');nt.className='notes';
- nt.innerHTML=`<b>توضیحات:</b><div>${fa(1)}. در صورت عدم دریافت شیشه‌ها در موعد مقرر، کارخانه هیچ مسئولیتی در قبال آسیب‌های احتمالی وارد به شیشه‌ها از جمله خط و خش، شکستگی و موارد مشابه نخواهد داشت.</div><div>${fa(2)}. سفارش‌های اجرتی شکست شیشه بر عهده مشتری خواهد بود.</div><div>${fa(3)}. این فاکتور تا ۴۸ ساعت اعتبار دارد.</div>`;
+ nt.innerHTML=`<b>توضیحات:</b><div>${fa(1)}. این فاکتور تا ۴۸ ساعت اعتبار دارد.</div><div>${fa(2)}. در صورت عدم دریافت شیشه‌ها در موعد مقرر، کارخانه هیچ مسئولیتی در قبال آسیب‌های احتمالی وارد به شیشه‌ها از جمله خط و خش، شکستگی و موارد مشابه نخواهد داشت.</div><div>${fa(3)}. سفارش‌های اجرتی شکست شیشه بر عهده مشتری خواهد بود.</div>`;
  const pay=document.createElement('div');pay.className='pay';pay.id='p-pay';
  c.querySelector('.itot').after(nt);nt.after(pay);
  document.getElementById('inv').replaceWith(c);
