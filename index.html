@@ -197,11 +197,11 @@ input,select,textarea{border-radius:10px;background:#fff}
     <div class="seg"><button data-act="mode" data-m="own">شیشه از ما</button><button data-act="mode" data-m="cust">شیشه از مشتری</button></div>
     <div class="card" id="card-own"><h2>شیشه از ما<span id="sub-own"></span></h2><div class="body" id="b-own"></div></div>
     <div class="card" id="card-lam"><h2>لمینت<span id="sub-lam"></span></h2><div class="body" id="b-lam"></div></div>
+    <div class="card" id="card-h" hidden><h2>یراق‌آلات</h2><div class="body"><div id="i-h"></div><button class="addb" data-act="iAdd" data-k="h">+ یراق‌آلات</button></div></div>
     <div class="card"><h2>خدمات<span id="sub-cust"></span></h2><div class="body" id="b-cust"></div></div>
     <div class="card" id="paycard"><h2>واریز</h2><div class="body"><label class="f"><em>شماره کارت برای واریز (در پیش‌فاکتور چاپ می‌شود)</em><select id="cardsel"></select></label><button class="addb" data-act="cardQa">＋ افزودن شماره کارت</button><div class="cn" id="cardnew" hidden><input id="cb" placeholder="نام بانک"><input id="cardin" inputmode="numeric" placeholder="شماره کارت"><input id="cs" placeholder="شماره شبا (IR...)"><button class="mini" data-act="cardOk">✓ ذخیره</button></div></div></div>
    </div>
    <div id="pane-inv" hidden>
-        <div class="card"><h2>یراق‌آلات</h2><div class="body"><div id="i-h"></div><button class="addb" data-act="iAdd" data-k="h">+ یراق‌آلات</button></div></div>
     <div class="card"><h2>بخش دلخواه</h2><div class="body"><label class="f"><em>عنوان بخش (اختیاری؛ اگر خالی بماند در فاکتور چاپی عنوانی نمی‌آید)</em><input id="i-ttl"></label><div id="i-o" style="margin-top:8px"></div><button class="addb" data-act="iAdd" data-k="o">+ ردیف</button></div></div>
    </div>
    <div style="margin:10px 0"><button class="s" data-act="reset">پاک کردن همه ردیف‌ها</button></div>
@@ -514,7 +514,7 @@ function setView(v){document.querySelector('.cols').dataset.v=v;document.querySe
 function setDoc(t){
  DOC=t;
  document.querySelectorAll('[data-act="doc"]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- [['pane-inv','inv'],['paycard','pre'],['pv-pre','pre'],['pv-inv','inv']].forEach(([i,k])=>document.getElementById(i).hidden=t!==k);
+ [['pane-inv','inv'],['card-h','inv'],['paycard','pre'],['pv-pre','pre'],['pv-inv','inv']].forEach(([i,k])=>document.getElementById(i).hidden=t!==k);
  document.getElementById('ttl').textContent=t==='pre'?'پیش‌فاکتور':'فاکتور';
  document.getElementById('formcol').classList.toggle('isinv',t==='inv');
  document.getElementById('btnInv').hidden=t!=='pre';
@@ -543,7 +543,7 @@ function sheetI(){
  $('s-pd').textContent='تاریخ: '+S.cdate;
  const sumL=a=>a.reduce((x,i)=>x+i.total,0),add=a=>a.reduce((x,r)=>x+calcR(r),0),used=r=>num(r.p);
  const gl=LN.lines.own,lm=LN.lines.lam||[],sv=LN.lines.cust,h=S.h.filter(used),o=S.o.filter(used);
- const GR=[['شیشه',gl,'جمع شیشه',sumL(gl),trL],['لمینت',lm,'جمع لمینت',sumL(lm),trL],['خدمات',sv,'جمع خدمات',sumL(sv),trL],['یراق‌آلات',h,'جمع یراق‌آلات',add(h),trI],[S.ot||'',o,'جمع '+(S.ot||'سایر موارد'),add(o),trI]].filter(g=>g[1].length);
+ const GR=[['شیشه',gl,'جمع شیشه',sumL(gl),trL],['لمینت',lm,'جمع لمینت',sumL(lm),trL],['یراق‌آلات',h,'جمع یراق‌آلات',add(h),trI],['خدمات',sv,'جمع خدمات',sumL(sv),trL],[S.ot||'',o,'جمع '+(S.ot||'سایر موارد'),add(o),trI]].filter(g=>g[1].length);
  let n=0,all=0,rows='',sums='';
  GR.forEach(([t,a,label,x,fn])=>{all+=x;rows+=(t?`<tr class="sec"><td colspan="6">${t}</td></tr>`:'')+a.map(r=>fn(r,++n)).join('');sums+=`<div><span>${label}</span><span>${faR(x)}</span></div>`});
  $('s-tb').innerHTML=rows;$('s-tf').innerHTML=sums+`<div class="g"><span>جمع کل (ریال)</span><span>${faR(all)}</span></div>`;
