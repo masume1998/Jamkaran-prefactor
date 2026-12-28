@@ -167,6 +167,9 @@ input,select,textarea{border-radius:10px;background:#fff}
 .cn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:8px}.cn[hidden]{display:none}
 .cgrid{display:grid;grid-template-columns:1fr 1.3fr 1.6fr auto;gap:6px;margin-bottom:6px}
 @media (max-width:600px){.cgrid{grid-template-columns:1fr 1fr}}
+/* حذف ردیف سایز: همیشه کنار تعداد، در همان خط */
+.sz{flex-wrap:nowrap;gap:6px}.sz .f{flex:1 1 0;min-width:0}.sz .tot{flex:0 0 120px;white-space:nowrap}.sz .x{flex:none}
+@media (max-width:700px){.sz{flex-wrap:wrap}.sz .x{order:2}.sz .tot{order:3;flex:1 0 100%;padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -230,6 +233,7 @@ input,select,textarea{border-radius:10px;background:#fff}
 </div></div>
 <script>
 const P2E=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,،٬]/g,'');
+const fmtP=v=>/\d/.test(P2E(v))?num(v).toLocaleString('en-US'):'';
 const num=v=>{const n=parseFloat(P2E(v));return isFinite(n)?n:0};
 const fa=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,7 +277,7 @@ function sizeHtml(sz,j,u){
  let d='';
  if(u==='m2')d=I('w','عرض (سانتی‌متر)')+I('h','ارتفاع (سانتی‌متر)')+I('q','تعداد');
  else if(u==='len')d=I('w','طول (سانتی‌متر)')+I('q','تعداد');
- else d=I('q','تعداد');
+ else d=I('w','عرض (سانتی‌متر)')+I('h','ارتفاع (سانتی‌متر)')+I('q','تعداد');
  return `<div class="sz" data-s="${j}">${d}<div class="tot"></div><button class="x" data-act="delSize" title="حذف سایز">✕</button></div>`;
 }
 function itemHtml(k,it,i){
@@ -307,8 +311,8 @@ function calcSize(s,u,pr,flat){
  const w=num(s.w),h=num(s.h),q=num(s.q),p=num(pr);let qty=0,dims='',cnt=0;
  if(u==='m2'){const c=q||(w&&h?1:0);qty=w*h/10000*c;cnt=c;if(w&&h)dims=`${fa(w)} × ${fa(h)}`}
  else if(u==='len'){const c=q||(w?1:0);qty=w/100*c;cnt=c;if(w)dims=fa(w)}
- else{qty=flat?(q||1):q;cnt=qty}
- return {qty,dims,cnt,p,total:qty>0&&p>0?Math.round(qty*p):0};
+ else{qty=flat?(q||1):q;cnt=qty;if(w&&h)dims=`${fa(w)} × ${fa(h)}`}
+ return {qty,u,dims,cnt,p,total:qty>0&&p>0?Math.round(qty*p):0};
 }
 function calc(){
  const lines={own:[],lam:[],cust:[]},sub={own:0,lam:0,cust:0};
@@ -320,7 +324,7 @@ function calc(){
   szs.forEach((s,j)=>{
    const c=calcSize(s,u,k!=='cust'?Math.round(num(it.p)*(1+(DLV[it.dl||'7']||0)/100)):it.p,flat);is+=c.total;
    if(el){const t=el.querySelector(`.sz[data-s="${j}"] .tot`);if(t)t.textContent=c.total?fa(c.total)+' ریال':''}
-   if(c.total)lines[k].push({name,...c,dl:k!=='cust'?DLS[it.dl||'7']:''});
+   if(c.qty>0)lines[k].push({name,...c,pb:String(it.p||'').trim()==='',dl:k!=='cust'?DLS[it.dl||'7']:''});
   });
   if(el)el.querySelector('.isub').textContent=is?'جمع این مورد: '+fa(is)+' ریال':'';
   sub[k]+=is;
@@ -337,9 +341,10 @@ function renderInv(lines,g){
  $('p-pd').textContent='تاریخ: '+D.cdate;
  $('p-to').innerHTML=`<div>${D.cname?`<b>${esc(D.cname)}</b>`:''}</div>${D.cphone?`<div>شماره تماس: ${esc(D.cphone)}</div>`:''}`;
  let n=0,rows='';
- ['own','lam','cust'].forEach(k=>lines[k].forEach(i=>{n++;rows+=`<tr><td>${fa(n)}</td><td>${esc(i.name)}</td><td>${i.dims}</td><td>${i.cnt?fa(i.cnt):''}</td><td>${i.dl}</td><td>${fa(i.p)}</td><td>${fa(i.total)}</td></tr>`}));
+ ['own','lam','cust'].forEach(k=>lines[k].forEach(i=>{n++;rows+=`<tr><td>${fa(n)}</td><td>${esc(i.name)}</td><td>${i.dims}</td><td>${i.cnt?fa(i.cnt):''}</td><td>${i.dl}</td><td>${i.pb?'':fa(i.p)}</td><td>${i.pb?'':fa(i.total)}</td></tr>`}));
  $('p-tb').innerHTML=rows;
- $('p-tf').innerHTML=`<div class="g"><span>جمع کل (ریال)</span><span>${fa(g)}</span></div>`;
+ const gl=[...lines.own,...(lines.lam||[])],area=gl.reduce((x,i)=>x+(i.u==='m2'?i.qty:0),0),cnt=gl.reduce((x,i)=>x+(i.cnt||0),0);
+ $('p-tf').innerHTML=(gl.length?`<div><span>مجموع تعداد شیشه</span><span>${fa(cnt)}</span></div>`:'')+`<div class="g"><span>جمع کل (ریال)</span><span>${fa(g)}</span></div>`;
  const dg=x=>String(x).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),iso='dir="ltr" style="unicode-bidi:isolate;font-weight:700;letter-spacing:.5px"';
  $('p-pay').innerHTML=(D.card?`<div><b>به این شماره کارت واریز شود:</b> <span ${iso}>${esc(fmtCard(D.card))}</span></div>`:'')+(D.sheba?`<div><b>${D.card?'شماره شبا:':'به این شماره شبا واریز شود:'}</b> <span ${iso}>${esc(dg(String(D.sheba).replace(/\s/g,'').toUpperCase()))}</span></div>`:'');
  const hd=document.querySelector('#inv .invh');let em=hd.querySelector('.emb');
@@ -353,7 +358,7 @@ function assign(t){
  const c=getM(t);if(!c)return false;
  const sz=t.closest('.sz');
  if(sz)c.m.sizes[+sz.dataset.s][f]=t.value;
- else{if(f==='p'){const n=num(t.value);t.value=n?n.toLocaleString('en-US'):''}c.m[f]=t.value}
+ else{if(f==='p')t.value=fmtP(t.value);c.m[f]=t.value}
  return true;
 }
 document.addEventListener('input',e=>{
@@ -492,6 +497,7 @@ function fillCards(){
  e.innerHTML='<option value="">بدون شماره کارت</option>'+ST.cards.map((c,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc([c.bank,c.card||c.sheba].filter(Boolean).join(' — '))}</option>`).join('');
 }
 const fmtCard=c=>{const d=P2E(c).replace(/\D/g,'');return (d.length===16?d.replace(/(\d{4})(?=\d)/g,'$1 '):String(c)).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])};
+const goto=el=>{el.focus({preventScroll:true});if(el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'})};
 function enterNext(t){
  const vis=el=>!el.closest('[hidden]')&&!(el.closest('#card-own')&&G().mode==='cust')&&!(el.closest('.projf')&&DOC==='pre');
  const all=[...document.getElementById('formcol').querySelectorAll('input')].filter(el=>el.type!=='checkbox'&&!el.disabled&&el.dataset.qa===undefined&&vis(el));
@@ -500,12 +506,12 @@ function enterNext(t){
   const ins=[...row.querySelectorAll('input')],holder=row.parentElement,rows=[...holder.children].filter(x=>x.matches('.sz,.irow'));
   if(ins[ins.length-1]===t&&rows[rows.length-1]===row){
    const it=row.closest('.item');
-   if(it){const c=getM(it);c.m.sizes.push(newSize());render();const l=document.querySelectorAll(`.item[data-k="${c.k}"][data-i="${c.i}"] .sz`);l[l.length-1].querySelector('input').focus()}
-   else{const k=holder.id.slice(2);S[k].push({...blank(),q:'1'});editorI();const l=document.querySelectorAll(`#i-${k} .irow`);l[l.length-1].querySelector('input').focus()}
+   if(it){const c=getM(it);c.m.sizes.push(newSize());render();const l=document.querySelectorAll(`.item[data-k="${c.k}"][data-i="${c.i}"] .sz`);goto(l[l.length-1].querySelector('input'))}
+   else{const k=holder.id.slice(2);S[k].push({...blank(),q:'1'});editorI();const l=document.querySelectorAll(`#i-${k} .irow`);goto(l[l.length-1].querySelector('input'))}
    return;
   }
  }
- const i=all.indexOf(t);if(all[i+1])all[i+1].focus();
+ const i=all.indexOf(t);if(all[i+1])goto(all[i+1]);
 }
 
 /* ---------- نوبت‌دهی بین اسناد ---------- */
@@ -536,12 +542,12 @@ function toInvoice(){
 const UI={m:'متر مربع',t:'متر طول'},fd=n=>n.toLocaleString('fa-IR'),faR=n=>Math.round(n).toLocaleString('fa-IR');
 const sizeI=r=>r.u=='m'?num(r.l)*num(r.w)/1e4*num(r.q):r.u=='t'?num(r.l)/100*num(r.q):0;
 const calcR=r=>num(r.p)*(UI[r.u]?sizeI(r):num(r.q));
-const trI=(r,n)=>{const l=num(r.l),w=num(r.w),q=num(r.q),p=num(r.p),t=calcR(r);return `<tr><td>${fd(n)}</td><td>${esc(r.d)}</td><td>${l||w?fd(l)+(w?' × '+fd(w):''):''}</td><td>${q?fd(q):''}</td><td>${p?faR(p):''}</td><td>${t?faR(t):''}</td></tr>`};
-const trL=(i,n)=>`<tr><td>${fd(n)}</td><td>${esc(i.name)}</td><td>${i.dims}</td><td>${i.cnt?fa(i.cnt):''}</td><td>${faR(i.p)}</td><td>${faR(i.total)}</td></tr>`;
+const trI=(r,n)=>{const has=String(r.p??'').trim()!=='',l=num(r.l),w=num(r.w),q=num(r.q),p=num(r.p),t=calcR(r);return `<tr><td>${fd(n)}</td><td>${esc(r.d)}</td><td>${l||w?fd(l)+(w?' × '+fd(w):''):''}</td><td>${q?fd(q):''}</td><td>${has?faR(p):''}</td><td>${has?faR(t):''}</td></tr>`};
+const trL=(i,n)=>`<tr><td>${fd(n)}</td><td>${esc(i.name)}</td><td>${i.dims}</td><td>${i.cnt?fa(i.cnt):''}</td><td>${i.pb?'':faR(i.p)}</td><td>${i.pb?'':faR(i.total)}</td></tr>`;
 function sheetI(){
  const $=i=>document.getElementById(i);
  $('s-pd').textContent='تاریخ: '+S.cdate;
- const sumL=a=>a.reduce((x,i)=>x+i.total,0),add=a=>a.reduce((x,r)=>x+calcR(r),0),used=r=>num(r.p);
+ const sumL=a=>a.reduce((x,i)=>x+i.total,0),add=a=>a.reduce((x,r)=>x+calcR(r),0),used=r=>(r.d||'').trim()||num(r.p);
  const gl=LN.lines.own,lm=LN.lines.lam||[],sv=LN.lines.cust,h=S.h.filter(used),o=S.o.filter(used);
  const GR=[['شیشه',gl,'جمع شیشه',sumL(gl),trL],['لمینت',lm,'جمع لمینت',sumL(lm),trL],['یراق‌آلات',h,'جمع یراق‌آلات',add(h),trI],['خدمات',sv,'جمع خدمات',sumL(sv),trL],[S.ot||'',o,'جمع '+(S.ot||'سایر موارد'),add(o),trI]].filter(g=>g[1].length);
  let n=0,all=0,rows='',sums='';
@@ -559,7 +565,7 @@ function listI(k){
 }
 function editorI(){['h','o'].forEach(k=>document.getElementById('i-'+k).innerHTML=listI(k));document.getElementById('i-ttl').value=S.ot||'';sheetI()}
 document.getElementById('i-ttl').addEventListener('input',e=>{S.ot=e.target.value;sheetI()});
-['h','o'].forEach(k=>document.getElementById('i-'+k).addEventListener('input',e=>{const d=e.target.dataset;if(d.ik===undefined)return;if(d.ik==='p'){const n=num(e.target.value);e.target.value=n?n.toLocaleString('en-US'):''}S[k][+d.i][d.ik]=e.target.value;sheetI()}));
+['h','o'].forEach(k=>document.getElementById('i-'+k).addEventListener('input',e=>{const d=e.target.dataset;if(d.ik===undefined)return;if(d.ik==='p')e.target.value=fmtP(e.target.value);S[k][+d.i][d.ik]=e.target.value;sheetI()}));
 
 /* ---------- تنظیمات ---------- */
 function addCard(){
