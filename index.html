@@ -191,6 +191,7 @@ input,select,textarea{border-radius:10px;background:#fff}
  <div class="cols" data-v="form">
   <div class="formcol" id="formcol">
    <div class="card"><div class="cust">
+    <label class="f projf" style="grid-column:1/-1"><em>طرف قرارداد</em><input id="cparty"></label>
     <label class="f"><em>نام مشتری</em><input id="cname"></label>
     <label class="f projf"><em>نام پروژه</em><input id="cproj"></label>
     <label class="f"><em>شماره تماس</em><input id="cphone" inputmode="tel"></label>
@@ -440,10 +441,10 @@ document.addEventListener('click',e=>{
 const LSH='jk_prefactor_history_v1';
 let HIST=[];try{const j=JSON.parse(localStorage.getItem(LSH));if(Array.isArray(j))HIST=j}catch(e){}
 let GT=0,CONF='',HQ='',DOC='pre',LN={lines:{own:[],lam:[],cust:[]},g:0};
-const CK={cname:'cname',cphone:'cphone',cdate:'cdate',cproj:'pj'};
+const CK={cname:'cname',cphone:'cphone',cdate:'cdate',cproj:'pj',cparty:'cp'};
 const today=()=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const blank=()=>({d:'',l:'',w:'',q:'',p:'',u:'n'}),glassI=()=>({...blank(),u:'m'});
-const freshS=()=>({id:null,cname:'',cphone:'',cdate:today(),pj:'',mode:'own',own:[newItem('own')],lam:[],cust:[newItem('cust')],h:[],o:[{...blank(),q:'1'}],ot:''});
+const freshS=()=>({id:null,cname:'',cphone:'',cdate:today(),pj:'',cp:'',mode:'own',own:[newItem('own')],lam:[],cust:[newItem('cust')],h:[],o:[{...blank(),q:'1'}],ot:''});
 let S=freshS();
 const A=()=>DOC==='pre'?D:S,G=A;
 const recalc=()=>calc();
@@ -452,13 +453,13 @@ const flash=t=>{msg(t);clearTimeout(flash.h);flash.h=setTimeout(()=>msg(''),3500
 const curNote=()=>{document.getElementById('cur').textContent=A().id?'در تاریخچه ذخیره است':''};
 const syncCust=()=>Object.keys(CK).forEach(i=>{A()[CK[i]]=document.getElementById(i).value||''});
 const putCust=()=>Object.keys(CK).forEach(i=>document.getElementById(i).value=A()[CK[i]]||'');
-const hasContent=()=>GT>0||(A().cname||'').trim()||(A().cphone||'').trim();
+const hasContent=()=>GT>0||(A().cname||'').trim()||(A().cphone||'').trim()||(A().cp||'').trim();
 const clone2=o=>JSON.parse(JSON.stringify(o,(k,v)=>k==='_qa'?undefined:v));
 function saveCur(quiet){
  syncCust();recalc();
  if(!hasContent()){if(!quiet)flash('فاکتور خالی است.');return false}
  const a=A();if(!a.id)a.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- const base={id:a.id,type:DOC,t:Date.now(),cname:a.cname,cphone:a.cphone,cdate:a.cdate,pj:a.pj||'',total:GT};
+ const base={id:a.id,type:DOC,t:Date.now(),cname:a.cname,cphone:a.cphone,cdate:a.cdate,pj:a.pj||'',cp:a.cp||'',total:GT};
  const r=DOC==='pre'?{...base,mode:D.mode,card:D.card||'',sheba:D.sheba||'',own:clone2(D.own),lam:clone2(D.lam),cust:clone2(D.cust)}:{...base,mode:S.mode,own:clone2(S.own),lam:clone2(S.lam),cust:clone2(S.cust),h:clone2(S.h),o:clone2(S.o),ot:S.ot||''};
  const x=HIST.findIndex(h=>h.id===r.id);if(x>=0)HIST[x]=r;else HIST.unshift(r);
  saveH();curNote();if(!quiet)flash('در تاریخچه ذخیره شد.');return true;
@@ -476,13 +477,13 @@ function loadRec(id){
  const r=HIST.find(h=>h.id===id);if(!r)return;
  const t=r.type==='inv'?'inv':'pre',c=o=>clone2(o);
  if(t==='pre'){D.id=r.id;D.cname=r.cname||'';D.cphone=r.cphone||'';D.cdate=r.cdate||'';D.mode=r.mode==='cust'?'cust':'own';D.card=r.card||'';D.sheba=r.sheba||'';D.lam=c(r.lam||[]);D.own=c(r.own&&r.own.length?r.own:[newItem('own')]);D.cust=c(r.cust&&r.cust.length?r.cust:[newItem('cust')])}
- else S={id:r.id,cname:r.cname||'',cphone:r.cphone||'',cdate:r.cdate||'',pj:r.pj||'',mode:r.mode==='cust'?'cust':'own',own:c(r.own&&r.own.length?r.own:legacy(r.r)),lam:c(r.lam||[]),cust:legacyCust(r),h:c(r.h||[]),o:c(r.o||[{...blank(),q:'1'}]),ot:r.ot||''};
+ else S={id:r.id,cname:r.cname||'',cphone:r.cphone||'',cdate:r.cdate||'',pj:r.pj||'',cp:r.cp||'',mode:r.mode==='cust'?'cust':'own',own:c(r.own&&r.own.length?r.own:legacy(r.r)),lam:c(r.lam||[]),cust:legacyCust(r),h:c(r.h||[]),o:c(r.o||[{...blank(),q:'1'}]),ot:r.ot||''};
  setDoc(t);closeHist();window.scrollTo(0,0);
 }
 function histOpen(){CONF='';HQ='';document.getElementById('histBody').innerHTML='<input id="hq" placeholder="جستجوی نام مشتری، تلفن یا تاریخ"><div id="hl"></div>';histList();document.getElementById('ovh').classList.add('on')}
 function closeHist(){document.getElementById('ovh').classList.remove('on')}
 function histList(){
- const q=HQ.trim(),l=HIST.filter(h=>!q||[h.cname,h.cphone,h.cdate,h.pj].some(v=>(v||'').includes(q)));
+ const q=HQ.trim(),l=HIST.filter(h=>!q||[h.cname,h.cphone,h.cdate,h.pj,h.cp].some(v=>(v||'').includes(q)));
  document.getElementById('hl').innerHTML=l.length?l.map(h=>`<div class="hrow"><div class="hi"><b>${esc(h.cname||'بدون نام')}</b><span class="bd">${h.type==='inv'?'فاکتور':'پیش‌فاکتور'}</span><span class="msg">${esc(h.cdate||'')} · ذخیره: ${new Date(h.t).toLocaleString('fa-IR')}</span></div><div class="ht">${fa(h.total||0)} ریال</div><button class="s" data-act="hOpen" data-id="${esc(h.id)}">باز کردن</button><button class="x${CONF===h.id?' red':''}" data-act="hDel" data-id="${esc(h.id)}">${CONF===h.id?'تأیید حذف':'✕'}</button></div>`).join(''):'<div class="msg" style="padding:14px 0">چیزی ذخیره نشده است.</div>';
 }
 
@@ -553,7 +554,7 @@ function sheetI(){
  let n=0,all=0,rows='',sums='';
  GR.forEach(([t,a,label,x,fn])=>{all+=x;rows+=(t?`<tr class="sec"><td colspan="6">${t}</td></tr>`:'')+a.map(r=>fn(r,++n)).join('');sums+=`<div><span>${label}</span><span>${faR(x)}</span></div>`});
  $('s-tb').innerHTML=rows;$('s-tf').innerHTML=sums+`<div class="g"><span>جمع کل (ریال)</span><span>${faR(all)}</span></div>`;
- $('s-to').innerHTML=`<div>${S.cname?`<b>${esc(S.cname)}</b>`:''}${S.pj?`<div>نام پروژه: ${esc(S.pj)}</div>`:''}</div>${S.cphone?`<div>شماره تماس: ${esc(S.cphone)}</div>`:''}`;
+ $('s-to').innerHTML=`<div>${S.cp?`<div>طرف قرارداد: ${esc(S.cp)}</div>`:''}${S.cname?`<b>${esc(S.cname)}</b>`:''}${S.pj?`<div>نام پروژه: ${esc(S.pj)}</div>`:''}</div>${S.cphone?`<div>شماره تماس: ${esc(S.cphone)}</div>`:''}`;
  GT=all;$('gt').textContent=faR(all)+' ریال';$('gsub').textContent='';
 }
 function listI(k){
